@@ -1,0 +1,76 @@
+Music Store Business Intelligence: come ho svolto il lavoro
+Punto di partenza
+
+Ho lavorato sul dataset Chinook, un negozio digitale di musica con vendite dal 2021 al 2025. Avevo 11 file CSV. Ho creato la cartella del progetto e ho usato VS Code per dbt e Power BI Desktop per il report.
+
+Fase 1: dbt
+
+Passo 1. Ho creato il progetto. Ho lanciato dbt init e ho scelto DuckDB come database. Ho rinominato la cartella in music_store.
+
+Passo 2. Ho caricato i dati. Ho copiato 7 CSV nella cartella seeds e ho cambiato i nomi, da chinook.Album a chinook_Album, perché dbt non gestisce bene il punto. Ho tolto i file di esempio di jaffle_shop. Poi ho lanciato dbt seed: 7 tabelle su 7 caricate.
+
+Passo 3. Ho scritto i modelli di staging. Ne ho creati 7, uno per ogni tabella: clienti, fatture, righe di fattura, tracce, album, artisti e generi. Ogni modello rinomina le colonne in modo chiaro e tiene solo quelle utili. Nelle righe di fattura ho aggiunto line_total, cioè prezzo per quantità.
+
+Passo 4. Ho aggiunto i controlli di qualità. Nel file schema.yml ho messo unique e not_null sulle chiavi e relationships tra fatture e clienti e tra righe di fattura e tracce. Il primo dbt run mi ha dato un errore perché questa versione di dbt vuole to e field dentro arguments. Ho corretto il file. In più ho scritto un test mio: il totale di ogni fattura deve essere uguale alla somma delle sue righe.
+
+Passo 5. Ho eseguito tutto. dbt run ha creato 7 modelli. dbt test ha passato 12 test su 12.
+
+Cosa mi ha insegnato. dbt fa la T di ELT: trasforma dati già caricati usando solo SQL. Con ref() un modello usa l'altro, e se cambio un nome lo cambio in un posto solo.
+
+Fase 2: Power Query
+
+Passo 6. Ho aperto Power BI e ho importato 7 tabelle dai CSV: Album, Artist, Customer, Genre, Invoice, InvoiceLine e Track.
+
+Passo 7. Ho controllato i dati. Ho attivato Column quality, Column distribution e Column profile sull'intero dataset, non solo sulle prime 1000 righe. Non ci sono duplicati: 3503 tracce, 59 clienti, 412 fatture e 2240 righe di fattura, tutte con chiave unica. Non ci sono errori. I valori mancanti sono solo in colonne che non mi servono: Composer 28%, Company 83%, Fax 80%, State 49% e PostalCode 7%.
+
+Passo 8. Ho pulito le colonne. Da Track ho tolto Composer, Bytes e MediaTypeId. Da Customer ho tenuto solo 5 colonne, da Invoice solo 6. Ho convertito InvoiceDate da data e ora a solo data. Ho rinominato Name in TrackName, ArtistName e GenreName, per non avere tre colonne con lo stesso nome.
+
+Passo 9. Ho riorganizzato le tabelle. Power BI mi aveva creato un modello a fiocco di neve, con catene tipo Artist, Album, Track. Per averlo a stella ho unito Track, Album, Artist e Genre in un'unica tabella, DimProdotto. Poi ho portato data e cliente dentro le righe di fattura e ho creato FactVendite. Ho disattivato il caricamento delle 6 tabelle di appoggio.
+
+Fase 3: modello dati
+
+Passo 10. Il modello è una stella. Al centro c'è FactVendite, con 2240 righe. Intorno ci sono tre dimensioni: DimProdotto, Customer e Calendario.
+
+Passo 11. Ho creato il calendario con DAX. Va dal 1 gennaio 2021 al 31 dicembre 2025 e ha 1826 giorni. Ha le colonne Anno, Trimestre, Mese e Anno-Mese. L'ho segnato come tabella data.
+
+Passo 12. Ho controllato le relazioni. Sono tre: TrackId, CustomerId e la data del calendario con InvoiceDate. Sono tutte uno a molti, con il lato uno sulla dimensione e il filtro che va dalla dimensione ai fatti.
+
+Fase 4: misure DAX
+
+Passo 13. Ho creato 15 misure.
+
+Vendite: Ricavi, Numero Fatture, Brani Venduti e Ricavo Medio per Fattura.
+Prodotti: Brani Distinti Venduti, Prezzo Medio per Brano, Ricavi Rock e % Ricavi sul Totale.
+Clienti: Clienti Attivi e Ricavo Medio per Cliente.
+Tempo: Ricavi Anno Precedente, Variazione % Anno su Anno e Ricavi YTD.
+Due di servizio: Ricavi Totali e Titolo Grafico.
+
+Passo 14. Cosa ho usato. La funzione iteratrice è SUMX, in Ricavi. Le variabili VAR sono in Ricavo Medio per Fattura e nella variazione annua. CALCULATE è in Ricavi Rock, in % Ricavi sul Totale e in Ricavi Anno Precedente. La Time Intelligence è SAMEPERIODLASTYEAR e TOTALYTD.
+
+Passo 15. Ho verificato i numeri. I ricavi totali sono 2.328,60. Anno per anno: 449,46 nel 2021, 481,45 nel 2022, 469,58 nel 2023, 477,53 nel 2024 e 450,58 nel 2025. Le variazioni sono +7,12%, −2,47%, +1,69% e −5,64%.
+
+Fase 5: Python
+
+Passo 16. Ho impostato la cartella di Anaconda in Power BI e ho controllato che ci fossero pandas e matplotlib.
+
+Passo 17. Ho fatto un Python Visual per ogni area.
+
+Vendite: i 10 paesi con più ricavi. Al primo posto ci sono gli USA.
+Prodotti: i generi più venduti. Il Rock è davanti con 827.
+Clienti: i 10 clienti che spendono di più. Vanno da 49,62 a 42,62, quindi nessuno domina.
+Tempo: l'andamento dei ricavi mese per mese.
+Fase 6: Power BI Service
+
+Passo 18. Ho risposto alle 5 domande teoriche. Power BI Service è la versione online, Desktop è il programma sul PC. Il Workspace è lo spazio di lavoro condiviso. Quando pubblico un file PBIX nel Service vanno online il report e il modello dei dati. Import copia i dati nel modello, DirectQuery li legge dalla fonte a ogni query. Un report si condivide con link, accesso al Workspace o app.
+
+Il report finale
+
+Passo 19. Ho costruito il report con queste pagine: Panoramica, Analisi vendite, Analisi prodotti, Analisi clienti, Analisi temporale, due pagine di Documentazione e due con le risposte su Power BI Service.
+
+Passo 20. Lo stile. Ho creato un tema mio con un file JSON: sfondo scuro, riquadri arrotondati, caratteri Georgia e colori bordeaux e corallo. Ho messo uno slicer per anno, che filtra tutte le pagine.
+
+Cosa mostra la Panoramica. Ricavi Totali 2.328,60, 59 clienti attivi, 412 fatture e un ricavo medio per fattura di 5,65. I ricavi sono stabili, tra 449 e 481 all'anno. Il 2022 è il migliore, il 2025 il più debole.
+
+Consegna
+
+Passo 21. Ho caricato tutto su GitHub: il file MusicStore.pbix e il progetto dbt music_store, con modelli, test e seed.
