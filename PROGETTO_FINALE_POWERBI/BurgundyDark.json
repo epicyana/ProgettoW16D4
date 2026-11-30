@@ -1,0 +1,53 @@
+{
+  "name": "Burgundy Dark",
+  "dataColors": [
+    "#E04A5F",
+    "#F2A7A7",
+    "#A5656F",
+    "#C98B8B",
+    "#FF8095",
+    "#B0304F",
+    "#FF7A59",
+    "#EBC1C1"
+  ],
+  "background": "#2A2A2A",
+  "foreground": "#F2F2F2",
+  "tableAccent": "#E04A5F",
+  "good": "#6FCF97",
+  "neutral": "#E8B98A",
+  "bad": "#E04A5F",
+  "maximum": "#E04A5F",
+  "center": "#A5656F",
+  "minimum": "#3A2A2D",
+  "textClasses": {
+    "title": { "color": "#FFFFFF", "fontFace": "Georgia", "fontSize": 14 },
+    "callout": { "color": "#FFFFFF", "fontFace": "Georgia", "fontSize": 32 },
+    "label": { "color": "#E8B98A", "fontFace": "Georgia", "fontSize": 12 },
+    "header": { "color": "#E8B98A", "fontFace": "Georgia", "fontSize": 12 }
+  },
+  "visualStyles": {
+    "page": {
+      "*": {
+        "background": [
+          { "color": { "solid": { "color": "#141414" } }, "transparency": 0 }
+        ],
+        "outspace": [
+          { "color": { "solid": { "color": "#0A0A0A" } }, "transparency": 0 }
+        ]
+      }
+    },
+    "*": {
+      "*": {
+        "background": [
+          { "show": true, "color": { "solid": { "color": "#2A2A2A" } }, "transparency": 0 }
+        ],
+        "border": [
+          { "show": true, "color": { "solid": { "color": "#2A2A2A" } }, "radius": 24 }
+        ],
+        "title": [
+          { "show": true, "fontColor": { "solid": { "color": "#FFFFFF" } }, "fontFamily": "Georgia", "fontSize": 14, "bold": true }
+        ]
+      }
+    }
+  }
+}

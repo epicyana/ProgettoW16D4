@@ -1,0 +1,36 @@
+Punto 1. Ruolo di dbt in una pipeline dati
+
+dbt si occupa della T di ELT, cioè della trasformazione. I dati arrivano già caricati nel database. dbt li prende e li trasforma usando solo SQL. Non carica i dati e non fa i grafici. Sta in mezzo: prepara dati puliti e ordinati che poi Power BI può leggere.
+
+
+Punto 2. Modello di staging per alcune tabelle
+
+ho creato 7 modelli in models\staging e li ho eseguiti con dbt run (7 su 7 riusciti).
+
+Ho costruito sette modelli di staging, uno per ogni tabella che mi serve: clienti, fatture, righe di fattura, tracce, album, artisti e generi. Ogni modello legge la tabella grezza, rinomina le colonne in modo chiaro (per esempio CustomerId diventa customer_id), tiene solo le colonne utili e imposta i tipi giusti, come la data della fattura. Non faccio calcoli complicati. Ho solo aggiunto line_total, prezzo per quantità, perché mi serve spesso.
+
+Punto 3. Almeno due controlli di qualità
+
+ho scritto schema.yml e il test totale_fattura_coerente.sql, poi dbt test (12 su 12 passati).
+
+Ho definito più controlli sui dati. Il primo è unique: le chiavi primarie non si devono ripetere. Il secondo è not_null: le chiavi non possono essere vuote. Il terzo è relationships: ogni fattura deve avere un cliente esistente e ogni riga di fattura una traccia esistente. In più ho scritto un test mio: il totale di ogni fattura deve essere uguale alla somma delle sue righe. Con dbt test li lancio tutti insieme. Se un controllo fallisce, lo vedo subito.
+
+Punto 4. Come dbt organizza e riutilizza le trasformazioni SQL
+
+In dbt ogni trasformazione è un file SQL separato, che chiamo modello. Un modello può usarne un altro con la funzione ref(). Così non copio la stessa query in tanti posti. Se cambio il nome di una colonna in staging, lo cambio una volta sola e tutti i modelli che la usano si aggiornano. ref() fa anche capire a dbt in che ordine eseguire i modelli. Posso poi organizzarli a strati: prima staging, poi tabelle finali per l'analisi. In più dbt documenta il progetto e mostra le dipendenze tra i modelli.
+
+La consegna: breve descrizione del processo + esempio di modello
+
+Descrizione del processo
+
+Ho creato un progetto dbt con DuckDB come database. Ho caricato i file CSV di Chinook come seed. Poi ho scritto sette modelli di staging e i controlli di qualità. Alla fine ho lanciato dbt run e dbt test: 7 modelli creati e 12 test passati su 12.
+
+Esempio di modello (stg_invoice_line.sql)
+select
+    InvoiceLineId as invoice_line_id,
+    InvoiceId as invoice_id,
+    TrackId as track_id,
+    UnitPrice as unit_price,
+    Quantity as quantity,
+    UnitPrice * Quantity as line_total
+from {{ ref('chinook_InvoiceLine') }}

@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: stg_customer
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_invoice
+    columns:
+      - name: invoice_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customer')
+                field: customer_id
+
+  - name: stg_invoice_line
+    columns:
+      - name: invoice_line_id
+        data_tests:
+          - unique
+          - not_null
+      - name: track_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_track')
+                field: track_id
+
+  - name: stg_track
+    columns:
+      - name: track_id
+        data_tests:
+          - unique
+          - not_null

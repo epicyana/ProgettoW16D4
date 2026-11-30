@@ -1,0 +1,7 @@
+logs/
+target/
+dbt_packages/
+*.duckdb
+desktop.ini
+Screenshot*.png
+.vscode/
